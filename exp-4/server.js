@@ -15,14 +15,18 @@ app.get('/menu',(req,res)=>{
 });
 
 app.post('/order',(req,res)=>{
-    const {id, quantity}=req.body;
-    const item=Menu.find(item=>item.id===id);
-    if(item){
-        order.push({item, quantity});
-        res.send({message: "Order placed successfully!", order});
-    }else{
-        res.status(404).send({message: "Item not found!"});
+    
+
+    const { items } = req.body;
+    for(item of items){
+        const menuItem=Menu.find(menuItem=>menuItem.id===item.id);
+        if(menuItem){
+            order.push({item: menuItem, quantity: item.quantity});
+        }else{
+            return res.status(400).send({message: `Item with id ${item.id} not found in menu`});
+        }
     }
+    res.send({message: "Order placed successfully!", order});
 });
 app.get('/bill',(req,res)=>{
     // Calculate total price by comparing with menu items
